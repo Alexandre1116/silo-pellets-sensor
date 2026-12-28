@@ -6,6 +6,11 @@ ESP32-C3 Super Mini + HC-SR05 ultrasonic sensor under the silo lid, running ESPH
 
 ![Wiring](circuit/wiring-diagram.png)
 
+## Home Assistant card
+![Home Assistant card: full, almost empty and no signal](photos/06-home-assistant-card.png)
+
+The card shows the level inside the silo shape, and blinks a warning when the silo is almost empty or the sensor stops reporting. (Image rendered from `silo-card.yaml` with example values.)
+
 ## Parts
 - ESP32-C3 Super Mini and USB-C cable/charger
 - HC-SR05 (Whadda WPSE306N)
