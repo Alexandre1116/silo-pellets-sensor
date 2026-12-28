@@ -1,0 +1,16 @@
+# Precisa do card-mod (HACS) para piscar
+type: tile
+entity: sensor.silo_nivel_sensor
+name: ENCHER SILO
+icon: mdi:silo
+color: red
+grid_options:
+  columns: full
+visibility:
+  - condition: numeric_state
+    entity: sensor.silo_nivel_sensor
+    below: 15
+card_mod:
+  style: |
+    ha-card { animation: pisca 1s ease-in-out infinite; }
+    @keyframes pisca { 0%, 100% { background: var(--card-background-color); } 50% { background: #c62828; } }

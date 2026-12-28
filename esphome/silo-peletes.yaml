@@ -1,0 +1,52 @@
+esphome:
+  name: silo-peletes
+  friendly_name: Silo peletes
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  # sem uma linha de log por cada leitura
+  logs:
+    ultrasonic.sensor: WARN
+api:
+  encryption:
+    key: !secret api_key
+  # sem isto reiniciava de 15 em 15 min antes de ser adicionado ao HA
+  reboot_timeout: 0s
+ota:
+  - platform: esphome
+    password: !secret ota_password
+improv_serial:
+captive_portal:
+
+wifi:
+  # sem credenciais aqui: sao escritas no portal "Silo-Setup"
+  ap:
+    ssid: Silo-Setup
+    password: !secret ap_password
+  # o C3 Super Mini costuma ligar melhor com menos potencia
+  output_power: 8.5dB
+
+sensor:
+  - platform: ultrasonic
+    name: "Silo distancia"
+    trigger_pin: GPIO4
+    echo_pin: GPIO3
+    update_interval: 500ms
+    timeout: 2.0m
+    unit_of_measurement: cm
+    accuracy_decimals: 0
+    filters:
+      # mediana curta tira os ecos soltos sem atrasar (cerca de 1,5 s)
+      - median:
+          window_size: 5
+          send_every: 1
+          send_first_at: 1
+      - multiply: 100
+      # so envia quando muda 1 cm; de 60 em 60 s envia na mesma
+      - or:
+          - delta: 1.0
+          - heartbeat: 60s

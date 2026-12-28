@@ -1,0 +1,31 @@
+# Distancia (cm) -> percentagem. Calibrar os dois input_number no teu silo.
+input_number:
+  silo_distancia_vazio:
+    name: Silo distancia vazio
+    min: 0
+    max: 200
+    unit_of_measurement: cm
+  silo_distancia_cheio:
+    name: Silo distancia cheio
+    min: 0
+    max: 200
+    unit_of_measurement: cm
+
+template:
+  # trigger: guarda o ultimo valor quando o sensor fica sem sinal
+  - trigger:
+      - platform: state
+        entity_id:
+          - sensor.silo_peletes_silo_distancia
+          - input_number.silo_distancia_vazio
+          - input_number.silo_distancia_cheio
+    condition:
+      - "{{ states('sensor.silo_peletes_silo_distancia') | is_number }}"
+    sensor:
+      - name: Silo nivel sensor
+        unit_of_measurement: "%"
+        state: >
+          {% set d = states('sensor.silo_peletes_silo_distancia') | float %}
+          {% set v = states('input_number.silo_distancia_vazio') | float %}
+          {% set c = states('input_number.silo_distancia_cheio') | float %}
+          {{ [0, [100, ((v - d) / (v - c) * 100) | round(0)] | min] | max if v > c else 0 }}
