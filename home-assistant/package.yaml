@@ -1,5 +1,27 @@
 # Distancia (cm) -> percentagem. Calibrar os dois input_number no teu silo.
 input_number:
+  silo_pellets_kg:
+    name: Silo pellets kg
+    min: 0
+    max: 200
+    step: 0.5
+    unit_of_measurement: kg
+  caldeira_consumo_kg_h:
+    name: Caldeira consumo kg/h
+    min: 1.3
+    max: 5.3
+    step: 0.05
+    unit_of_measurement: kg/h
+  silo_ref_kg:
+    name: Silo ref kg
+    min: 0
+    max: 200
+    step: 0.1
+  silo_ref_horas:
+    name: Silo ref horas
+    min: 0
+    max: 500
+    step: 0.001
   silo_distancia_vazio:
     name: Silo distancia vazio
     min: 0
@@ -12,20 +34,19 @@ input_number:
     unit_of_measurement: cm
 
 template:
-  # trigger: guarda o ultimo valor quando o sensor fica sem sinal
-  - trigger:
-      - platform: state
-        entity_id:
-          - sensor.silo_peletes_silo_distancia
-          - input_number.silo_distancia_vazio
-          - input_number.silo_distancia_cheio
-    condition:
-      - "{{ states('sensor.silo_peletes_silo_distancia') | is_number }}"
-    sensor:
+  # guarda o ultimo valor quando o sensor fica sem leitura
+  - sensor:
       - name: Silo nivel sensor
         unit_of_measurement: "%"
+        state_class: measurement
         state: >
-          {% set d = states('sensor.silo_peletes_silo_distancia') | float %}
-          {% set v = states('input_number.silo_distancia_vazio') | float %}
-          {% set c = states('input_number.silo_distancia_cheio') | float %}
-          {{ [0, [100, ((v - d) / (v - c) * 100) | round(0)] | min] | max if v > c else 0 }}
+          {% set d = states('sensor.silo_peletes_silo_distancia') %}
+          {% set v = states('input_number.silo_distancia_vazio') | float(0) %}
+          {% set c = states('input_number.silo_distancia_cheio') | float(0) %}
+          {% if is_number(d) and v > c %}
+            {{ ([0, [100, (v - d | float) / (v - c) * 100] | min] | max) | round(0) }}
+          {% elif this is defined and is_number(this.state) %}
+            {{ this.state }}
+          {% else %}
+            {{ none }}
+          {% endif %}

@@ -1,0 +1,86 @@
+# Ajusta light.caldeira (rele da tua caldeira) e notify.mobile_app_o_teu_telemovel.
+# 100% = 200 kg: muda o fator 2 para o teu silo.
+- alias: "Silo pellets: alerta de nivel baixo"
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.silo_nivel_sensor
+      below: 15
+      for: {minutes: 10}
+  actions:
+    - action: notify.mobile_app_o_teu_telemovel
+      data:
+        title: Encher silo
+        message: "O silo esta a {{ states('sensor.silo_nivel_sensor') }}%."
+
+- alias: "Silo pellets: atualizar kg"
+  triggers:
+    - trigger: state
+      id: sensor
+      entity_id: sensor.silo_nivel_sensor
+      for: {minutes: 3}
+    - trigger: time_pattern
+      id: tempo
+      minutes: "/5"
+  actions:
+    - choose:
+        - conditions:
+            - "{{ states('sensor.silo_peletes_silo_distancia') | is_number and states('sensor.silo_nivel_sensor') | is_number }}"
+          sequence:
+            - action: input_number.set_value
+              target: {entity_id: input_number.silo_pellets_kg}
+              data:
+                value: "{{ (states('sensor.silo_nivel_sensor') | float * 2) | round(1) }}"
+        # sem sensor: desconta por horas de caldeira
+        - conditions:
+            - condition: trigger
+              id: tempo
+            - condition: state
+              entity_id: light.caldeira
+              state: "on"
+          sequence:
+            - action: input_number.set_value
+              target: {entity_id: input_number.silo_pellets_kg}
+              data:
+                value: "{{ [states('input_number.silo_pellets_kg') | float(0) - states('input_number.caldeira_consumo_kg_h') | float(2.5) * 5 / 60, 0] | max | round(2) }}"
+
+- alias: "Silo pellets: calcular consumo kg por hora"
+  triggers:
+    - trigger: time_pattern
+      minutes: "/5"
+  actions:
+    - if:
+        - condition: state
+          entity_id: light.caldeira
+          state: "on"
+      then:
+        - action: input_number.set_value
+          target: {entity_id: input_number.silo_ref_horas}
+          data:
+            value: "{{ [states('input_number.silo_ref_horas') | float(0) + 5 / 60, 500] | min | round(3) }}"
+    - condition: template
+      value_template: "{{ states('sensor.silo_peletes_silo_distancia') | is_number and states('sensor.silo_nivel_sensor') | is_number }}"
+    - variables:
+        medida: "{{ states('sensor.silo_nivel_sensor') | float * 2 }}"
+        ref: "{{ states('input_number.silo_ref_kg') | float(0) }}"
+        horas: "{{ states('input_number.silo_ref_horas') | float(0) }}"
+    - choose:
+        - conditions: "{{ ref <= 0 or medida >= ref + 30 }}"
+          sequence:
+            - action: input_number.set_value
+              target: {entity_id: input_number.silo_ref_kg}
+              data: {value: "{{ medida }}"}
+            - action: input_number.set_value
+              target: {entity_id: input_number.silo_ref_horas}
+              data: {value: 0}
+        - conditions: "{{ ref - medida >= 50 and horas >= 5 }}"
+          sequence:
+            - action: input_number.set_value
+              target: {entity_id: input_number.caldeira_consumo_kg_h}
+              data:
+                value: "{{ ((states('input_number.caldeira_consumo_kg_h') | float(2.5) + ([[(ref - medida) / horas, 1.3] | max, 5.3] | min)) / 2) | round(2) }}"
+            - action: input_number.set_value
+              target: {entity_id: input_number.silo_ref_kg}
+              data: {value: "{{ medida }}"}
+            - action: input_number.set_value
+              target: {entity_id: input_number.silo_ref_horas}
+              data: {value: 0}
