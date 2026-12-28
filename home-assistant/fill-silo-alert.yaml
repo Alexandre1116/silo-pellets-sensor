@@ -1,0 +1,16 @@
+# Blinking needs card-mod (HACS)
+type: tile
+entity: sensor.silo_level
+name: FILL THE SILO
+icon: mdi:silo
+color: red
+grid_options:
+  columns: full
+visibility:
+  - condition: numeric_state
+    entity: sensor.silo_level
+    below: 15
+card_mod:
+  style: |
+    ha-card { animation: blink 1s ease-in-out infinite; }
+    @keyframes blink { 0%, 100% { background: var(--card-background-color); } 50% { background: #c62828; } }

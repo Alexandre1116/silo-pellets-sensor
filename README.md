@@ -1,43 +1,47 @@
-# Sensor de nivel para silo de pellets
+# Pellet silo level sensor
 
-ESP32-C3 Super Mini + HC-SR05 (Whadda WPSE306N) na tampa do silo, com ESPHome e Home Assistant.
+ESP32-C3 Super Mini + HC-SR05 ultrasonic sensor under the silo lid, running ESPHome, shown in Home Assistant.
 
-[English summary](README.en.md)
+![Sensor in the silo](photos/01-sensor-in-silo.jpg)
 
-> Montado e a funcionar no meu silo (ver fotos). As medidas da caixa vieram da internet; a fita preta nas fotos segura a caixa fechada. A leitura com o silo cheio salta entre 36,5 e 43 cm, por isso calibrei o cheio em 43 cm. O consumo em kg/h ainda nao foi verificado.
+![Wiring](circuit/wiring-diagram.png)
 
-![Sensor no silo](fotos/01-sensor-no-silo.jpg)
+## Parts
+- ESP32-C3 Super Mini and USB-C cable/charger
+- HC-SR05 (Whadda WPSE306N)
+- 3 x 1 kOhm resistors (Echo divider, 5 V down to about 3.3 V)
+- Wires, foam tape, double-sided tape and a safety tether
 
-![Ligacoes](circuito/diagrama-silo-peletes.png)
-
-## Material
-- ESP32-C3 Super Mini e cabo/carregador USB-C
-- HC-SR05 (WPSE306N)
-- 3 resistencias de 1 kOhm (divisor do Echo, 5 V para cerca de 3,3 V)
-- Fios, fita de espuma, fita dupla face e um fio de seguranca
-
-## Ligacoes
+## Wiring
 | Sensor | ESP32-C3 |
 |---|---|
 | VCC | 5V |
 | Trig | GPIO4 |
-| Echo | 1 kOhm -> GPIO3; do GPIO3, 1 kOhm + 1 kOhm -> GND |
+| Echo | 1 kOhm to GPIO3; from GPIO3, 1 kOhm + 1 kOhm to GND |
 | GND | GND |
 
-## Pastas
-- `esphome/`: firmware. Copiar `secrets.yaml.example` para `secrets.yaml`; o Wi-Fi configura-se no portal `Silo-Setup`.
-- `circuito/`: diagrama, script que o gera (`diag.py`) e simulacao do divisor (`sim.py`, ngspice).
-- `caixa/v2/`: caixa compacta (OpenSCAD e STL), imprime sem suportes. `caixa/v1-grande/`: versao maior, com mais espaco para cabos.
-- `home-assistant/`: `package.yaml` (helpers e percentagem), `automations.yaml`, `silo-card.yaml` (desenho do silo, precisa de button-card) e `alerta-encher-silo.yaml`.
-- `fotos/`: montagem e circuito.
+OUT is not connected.
 
-O desenho do cartao segue a forma do meu silo (canto do motor e funil). A percentagem e de altura, nao de volume.
+## Folders
+- `esphome/`: firmware. Copy `secrets.yaml.example` to `secrets.yaml`.
+- `circuit/`: diagram, the script that draws it (`diag.py`) and the divider simulation (`sim.py`, ngspice).
+- `case/v2/`: compact case (OpenSCAD and STL), prints without supports. `case/v1-large/`: bigger version with more cable room.
+- `home-assistant/`: `package.yaml` (helpers and level percentage), `automations.yaml`, `silo-card.yaml` (silo drawing, needs button-card) and `fill-silo-alert.yaml` (needs card-mod).
+- `photos/`: installation and circuit.
 
-## Seguranca
-Prende a caixa tambem com um fio, para nao cair no sem-fim. Desliga a alimentacao antes de mexer nas ligacoes.
+## Setup
+1. Flash `esphome/pellet-silo.yaml`, then set Wi-Fi through the `Silo-Setup` access point.
+2. Add `home-assistant/package.yaml` and `automations.yaml`, then the two cards.
+3. Check the distance entity is `sensor.pellet_silo_distance`, or rename it in the YAML files.
+4. Calibrate: with the silo empty, store the distance in `silo_distance_empty`; full, in `silo_distance_full`. Mine are 109 cm and 43 cm.
 
-## Calibracao
-Com o silo vazio, grava a distancia em `silo_distancia_vazio`; cheio, em `silo_distancia_cheio`. No meu: 109 cm e 43 cm.
+The card draws the shape of my silo (motor corner and funnel). The percentage is height, not volume.
 
-## Licenca
+## Honest notes
+Case dimensions came from online sources; in the photos the case is held with tape. With a full silo my readings jump between 36.5 and 43 cm. The learned kg/h figure is not verified yet.
+
+## Safety
+Tether the case so it cannot fall into the auger. Unplug before touching the wiring.
+
+## License
 CC BY-NC-SA 4.0.

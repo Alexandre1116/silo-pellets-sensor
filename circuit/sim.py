@@ -8,4 +8,4 @@ def sim(v, a, b, c):
 for v in (4.5, 5.0, 5.25, 5.5):
     vals = [sim(v, *r) for r in itertools.product((950, 1050), repeat=3)]
     print(f"{v} V: min {min(vals):.2f}  nom {sim(v,1000,1000,1000):.2f}  max {max(vals):.2f}")
-print("limites C3: VIH >= 2.48 V, max 3.6 V")
+print("C3 limits: VIH >= 2.48 V, max 3.6 V")
